@@ -1,4 +1,4 @@
-﻿# Python
+# Python
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -23,6 +23,7 @@ data/processed/*
 
 # ML model artifacts
 *.pt
+!backend/app/ml/cnn/models/solar_cnn_binary_best.pt
 *.pth
 *.ckpt
 *.pkl

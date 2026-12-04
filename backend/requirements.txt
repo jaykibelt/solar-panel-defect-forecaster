@@ -1,2 +1,6 @@
 fastapi
 uvicorn[standard]
+torch
+numpy
+Pillow
+python-multipart
