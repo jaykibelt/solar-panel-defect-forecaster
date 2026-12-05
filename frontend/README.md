@@ -1,75 +1,32 @@
-# React + TypeScript + Vite
+# SolarScope — Solar Panel Defect & Output Degradation Forecaster
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + TypeScript + Vite dashboard for the Project 121 academic prototype.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```powershell
+cd frontend
+Copy-Item .env.example .env   # only if .env does not already exist
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+The frontend reads `VITE_API_BASE_URL` from `.env`. The default local value is `http://127.0.0.1:8000`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Connected API routes
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- `GET /health` — backend availability indicator.
+- `POST /predict/classify` — multipart JPEG/PNG image upload for CNN binary classification.
+- `POST /predict/power` — XGBoost estimate from plant telemetry and supplied defect-area/severity scenario.
 
-```
+## Important model boundaries
+
+- The integrated CNN produces image-level `Defect` / `No-Anomaly` probabilities. It does not produce a pixel mask.
+- No trained U-Net checkpoint or verified pixel-level masks are currently available in this repository. The dashboard therefore shows segmentation as pending and does not invent a mask.
+- Defect area ratio and severity index are entered separately for the XGBoost scenario; they are not automatically inferred from the CNN output.
+- The XGBoost target includes simulated degradation values derived by a physics-inspired rule. Treat its output as a prototype scenario estimate, not field-validated power forecasting.
+- The financial panel uses simple arithmetic: estimated kW difference × entered productive hours × tariff. It is not a revenue prediction.
+
+## Production configuration
+
+Set `VITE_API_BASE_URL` to the deployed FastAPI origin. Configure the backend's `FRONTEND_ORIGINS` environment variable to the exact deployed frontend origin.
