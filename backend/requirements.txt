@@ -3,8 +3,7 @@ uvicorn[standard]
 torch
 numpy
 Pillow
-python-multipartpandas
-xgboost
-scikit-learnpandas
+python-multipart
+pandas
 xgboost
 scikit-learn
